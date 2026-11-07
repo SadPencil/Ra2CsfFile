@@ -15,6 +15,11 @@ A project that only works with .csf files needs `SadPencil.Ra2CsfFile` alone.
 
 See `ExampleApp/Program.cs` file. The example app references both libraries.
 
+## See Also
+
+- [SadPencil/Ra2CsfFileCLI](https://github.com/SadPencil/Ra2CsfFileCLI): The CLI tool that converts .csf file to .ini file and back.
+- [SadPencil/Ra2CsfToolsGUI](https://github.com/SadPencil/Ra2CsfToolsGUI): A tool editing .csf file with more features available.
+
 ## License
 
 MIT
