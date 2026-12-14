@@ -204,7 +204,16 @@ namespace SadPencil.Ra2CsfFile
                     throw new Exception($"Invalid characters found in label name \"{labelName}\".");
                 }
 
-                _ = ini.Sections.AddSection(labelName);
+                if (String.Equals(labelName.Trim(), INI_FILE_HEADER_SECTION_NAME, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException($"Label name \"{labelName}\" conflicts with the reserved INI section \"{INI_FILE_HEADER_SECTION_NAME}\".");
+                }
+
+                if (!ini.Sections.AddSection(labelName))
+                {
+                    throw new InvalidOperationException($"Label name \"{labelName}\" conflicts with another INI section.");
+                }
+
                 var labelSection = ini.Sections[labelName];
 
                 String value = labelValue;
