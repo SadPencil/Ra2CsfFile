@@ -13,10 +13,11 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
         {
             CsfFile inputCsfFile;
 
-            // Load csf file
+            // Load csf file with the same options as the INI round trip below, so CsfFile.Equals
+            // compares two files that actually use the same OrderByKey setting.
             using (var fs = File.Open(csfFilename, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                inputCsfFile = CsfFile.LoadFromCsfFile(fs);
+                inputCsfFile = CsfFile.LoadFromCsfFile(fs, new CsfFileOptions() { OrderByKey = orderByKey });
             }
 
             this.TestCsfFile(inputCsfFile, orderByKey);

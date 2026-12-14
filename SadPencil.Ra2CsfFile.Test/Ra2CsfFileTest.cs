@@ -61,5 +61,21 @@ namespace SadPencil.Ra2CsfFile.Test
             Assert.AreEqual("在緊急狀況下，左鍵點擊按鈕！\n» 最多可取得50,000儲金。\n» 賦予所有可用部隊英雄階級。\n» 註：完成挑戰時間將不算數。",
                 csfFile.Labels["DESC:RedAlertButton"]);
         }
+
+        [TestMethod]
+        public void TestCsfFileOptionsEqualityIncludesOrderByKey()
+        {
+            CsfFileOptions first = new CsfFileOptions();
+            CsfFileOptions second = new CsfFileOptions();
+
+            Assert.AreEqual(first, second);
+            Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+
+            second.OrderByKey = true;
+
+            Assert.AreNotEqual(first, second);
+            Assert.IsFalse(first == second);
+            Assert.IsTrue(first != second);
+        }
     }
 }
