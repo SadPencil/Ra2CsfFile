@@ -104,8 +104,6 @@ namespace IniParser.Parser
 
             try
             {
-                // CRLF, LF and CR are all line breaks. CRLF must be matched before the bare CR and LF
-                // separators so that it is not split into two lines.
                 var lines = iniDataString.Split(new []{"\r\n", "\n", "\r"}, StringSplitOptions.None);
                 for (int lineNumber = 0; lineNumber < lines.Length; lineNumber++)
                 {
