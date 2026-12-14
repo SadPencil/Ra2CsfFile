@@ -61,5 +61,30 @@ namespace SadPencil.Ra2CsfFile.Test
             Assert.AreEqual("在緊急狀況下，左鍵點擊按鈕！\n» 最多可取得50,000儲金。\n» 賦予所有可用部隊英雄階級。\n» 註：完成挑戰時間將不算數。",
                 csfFile.Labels["DESC:RedAlertButton"]);
         }
+
+        [TestMethod]
+        public void TestCsfFileValueEqualityIsOrdinal()
+        {
+            CsfFile precomposed = new CsfFile();
+            precomposed.AddLabel("VALUE", "\u00e5");
+            CsfFile decomposed = new CsfFile();
+            decomposed.AddLabel("VALUE", "a\u030a");
+
+            Assert.IsFalse(precomposed.Equals(decomposed));
+        }
+
+        [TestMethod]
+        public void TestOrderByKeyUsesOrdinalComparison()
+        {
+            CsfFile csf = new CsfFile();
+            csf.AddLabel("A_2", "x");
+            csf.AddLabel("A10", "x");
+            csf.AddLabel("A:2", "x");
+            csf.AddLabel("A2", "x");
+
+            CsfFile ordered = csf.OrderByKey();
+            List<String> actual = new List<String>(ordered.Labels.Keys);
+            CollectionAssert.AreEqual(new String[] { "A2", "A10", "A:2", "A_2" }, actual);
+        }
     }
 }

@@ -20,7 +20,7 @@ namespace SadPencil.Ra2CsfFile
         /// </summary>
         public CsfFileOptions Options { get; set; } = new CsfFileOptions();
 
-        private readonly Dictionary<String, String> _labels = new Dictionary<String, String>(StringComparer.InvariantCultureIgnoreCase);
+        private readonly Dictionary<String, String> _labels = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
         /// <summary>
         /// The labels of this file. Each label has a name, and a string, which are the dictionary keys and values.        
         /// </summary>
@@ -118,7 +118,7 @@ namespace SadPencil.Ra2CsfFile
             labelValue = NormalizeLineBreaks(labelValue);
             if (this.Labels.ContainsKey(labelName))
             {
-                // because we have specified StringComparer.InvariantCultureIgnoreCase, we need to update the casing of the key.
+                // because we have specified StringComparer.OrdinalIgnoreCase, we need to update the casing of the key.
                 _ = this._labels.Remove(labelName);
                 this._labels.Add(labelName, labelValue);
                 return true;
@@ -162,7 +162,7 @@ namespace SadPencil.Ra2CsfFile
             this.Version = csf.Version;
             this.Language = csf.Language;
             this.Options = csf.Options;
-            this._labels = new Dictionary<String, String>(csf._labels, StringComparer.InvariantCultureIgnoreCase);
+            this._labels = new Dictionary<String, String>(csf._labels, StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -179,7 +179,7 @@ namespace SadPencil.Ra2CsfFile
         {
             var csf = new CsfFile() { Version = this.Version, Language = this.Language, Options = this.Options };
 
-            List<string> labelKeys = this.Labels.Keys.OrderBy(k => k, NaturalStringComparer.InvariantCultureIgnoreCase).ToList();
+            List<string> labelKeys = this.Labels.Keys.OrderBy(k => k, NaturalStringComparer.OrdinalIgnoreCase).ToList();
             foreach (string labelKey in labelKeys)
             {
                 _ = csf.AddLabel(labelKey, this.Labels[labelKey]);
@@ -380,7 +380,7 @@ namespace SadPencil.Ra2CsfFile
             IEnumerable<KeyValuePair<String, String>> csfLabels = this.Labels;
             if (this.Options.OrderByKey)
             {
-                csfLabels = csfLabels.OrderBy(csfLabel => csfLabel.Key, NaturalStringComparer.InvariantCultureIgnoreCase);
+                csfLabels = csfLabels.OrderBy(csfLabel => csfLabel.Key, NaturalStringComparer.OrdinalIgnoreCase);
             }
 
             using (var bw = new BinaryWriter(stream))
@@ -458,7 +458,7 @@ namespace SadPencil.Ra2CsfFile
 
             foreach (string label in this.Labels.Keys)
             {
-                if (!other.Labels.ContainsKey(label) || !this.Labels[label].Equals(other.Labels[label], StringComparison.InvariantCulture))
+                if (!other.Labels.ContainsKey(label) || !this.Labels[label].Equals(other.Labels[label], StringComparison.Ordinal))
                 {
                     Debug.WriteLine($"CSF files do not equal. Label: {label}.");
                     return false;

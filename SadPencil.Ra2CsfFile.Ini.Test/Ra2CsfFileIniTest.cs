@@ -194,5 +194,30 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
 
             Assert.AreEqual("first\nsecond\nthird", csfFile.Labels["TEST"]);
         }
+
+        [TestMethod]
+        public void TestWriteIniFileWithOrderByKeyUsesOrdinalComparison()
+        {
+            CsfFile csf = new CsfFile() { Options = new CsfFileOptions() { OrderByKey = true } };
+            csf.AddLabel("A_2", "x");
+            csf.AddLabel("A10", "x");
+            csf.AddLabel("A:2", "x");
+            csf.AddLabel("A2", "x");
+
+            using (MemoryStream ms = new())
+            {
+                CsfFileIniHelper.WriteIniFile(csf, ms);
+                String iniText = Encoding.UTF8.GetString(ms.ToArray());
+
+                Int32 a2 = iniText.IndexOf("[A2]", StringComparison.Ordinal);
+                Int32 a10 = iniText.IndexOf("[A10]", StringComparison.Ordinal);
+                Int32 colon = iniText.IndexOf("[A:2]", StringComparison.Ordinal);
+                Int32 underscore = iniText.IndexOf("[A_2]", StringComparison.Ordinal);
+
+                Assert.IsTrue(a2 >= 0 && a10 >= 0 && colon >= 0 && underscore >= 0);
+                Assert.IsTrue(a2 < a10 && a10 < colon && colon < underscore,
+                    $"Unexpected section order in ini:{Environment.NewLine}{iniText}");
+            }
+        }
     }
 }
