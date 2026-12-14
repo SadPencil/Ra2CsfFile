@@ -4,9 +4,9 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Authors>sadpencil</Authors>
-    <AssemblyVersion>3.0.0</AssemblyVersion>
-    <FileVersion>3.0.0</FileVersion>
-    <Version>3.0.0</Version>
+    <AssemblyVersion>3.0.1</AssemblyVersion>
+    <FileVersion>3.0.1</FileVersion>
+    <Version>3.0.1</Version>
     <PackageProjectUrl>https://github.com/SadPencil/Ra2CsfFile</PackageProjectUrl>
     <Description>(De)serialize the string table of Red Alert 2 from/to .ini files, on top of SadPencil.Ra2CsfFile.</Description>
     <Copyright>Copyright © SadPencil 2021-2026</Copyright>
@@ -14,7 +14,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageTags>CSF Westwood Red-Alert-2 RA2 INI</PackageTags>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
-    <PackageReleaseNotes>new package: the ini support of SadPencil.Ra2CsfFile moves here, together with the bundled patched ini-parser as SadPencil.Ra2CsfFile.IniParser 2.6.0; preserve the whitespace of label values loaded from an ini file; drop the WhiteSpaceWarning key from generated ini files; remove CsfFileIniHelper.TrimMultiLine; fix a bug where labels were not sorted when writing an ini file; reject an ini key that ends with whitespace instead of trimming it; warn at build time when the upstream ini parser is referenced too</PackageReleaseNotes>
+    <PackageReleaseNotes>fix loading ini files with CR-only line breaks</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
