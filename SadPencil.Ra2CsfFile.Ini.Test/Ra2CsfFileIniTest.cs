@@ -37,14 +37,22 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
             // Read ini file
             var iniCsfFile = CsfFileIniHelper.LoadFromIniFile(iniMemoryStream, new CsfFileOptions() { OrderByKey = orderByKey });
 
-            foreach (String label in inputCsfFile.Labels.Keys)
-            {
-                Assert.IsTrue(iniCsfFile.Labels.ContainsKey(label));
-                Assert.AreEqual(inputCsfFile.Labels[label], iniCsfFile.Labels[label]);
-            }
+            AssertCsfFileContentsEqual(inputCsfFile, iniCsfFile);
+        }
 
-            // Compare them
-            Assert.AreEqual(inputCsfFile, iniCsfFile);
+        private static void AssertCsfFileContentsEqual(CsfFile expected, CsfFile actual)
+        {
+            Assert.AreEqual(expected.Version, actual.Version);
+            Assert.AreEqual(expected.Language, actual.Language);
+            Assert.AreEqual(expected.Options.Encoding1252ReadWorkaround, actual.Options.Encoding1252ReadWorkaround);
+            Assert.AreEqual(expected.Options.Encoding1252WriteWorkaround, actual.Options.Encoding1252WriteWorkaround);
+            Assert.AreEqual(expected.Labels.Count, actual.Labels.Count);
+
+            foreach (String label in expected.Labels.Keys)
+            {
+                Assert.IsTrue(actual.Labels.ContainsKey(label), $"Missing label: {label}");
+                Assert.AreEqual(expected.Labels[label], actual.Labels[label], $"Value differs for label: {label}");
+            }
         }
 
         [TestMethod]
