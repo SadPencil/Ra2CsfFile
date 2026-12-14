@@ -176,5 +176,23 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
                     $"The label {label.Key} depends on the line break style of the ini file.");
             }
         }
+
+        [TestMethod]
+        public void TestIniValueLinesSeparatedByCarriageReturnOnly()
+        {
+            // A bare carriage return is a line break too. It must not turn the next ValueLineN key
+            // into part of the current value.
+            const String iniContent =
+                "[SadPencil.Ra2CsfFile.Ini]\nIniVersion=2\nCsfVersion=3\nCsfLang=0\n\n" +
+                "[TEST]\nValue=first\rValueLine2=second\rValueLine3=third\n";
+
+            CsfFile csfFile;
+            using (MemoryStream ms = new(Encoding.UTF8.GetBytes(iniContent)))
+            {
+                csfFile = CsfFileIniHelper.LoadFromIniFile(ms);
+            }
+
+            Assert.AreEqual("first\nsecond\nthird", csfFile.Labels["TEST"]);
+        }
     }
 }
