@@ -104,7 +104,7 @@ namespace IniParser.Parser
 
             try
             {
-                var lines = iniDataString.Split(new []{"\n", "\r\n"}, StringSplitOptions.None);
+                var lines = iniDataString.Split(new []{"\r\n", "\n", "\r"}, StringSplitOptions.None);
                 for (int lineNumber = 0; lineNumber < lines.Length; lineNumber++)
                 {
                     var line = lines[lineNumber];
