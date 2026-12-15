@@ -345,7 +345,7 @@ namespace SadPencil.Ra2CsfFile
                         }
 
                         Int32 valueLength = br.ReadInt32();
-                        Byte[] value = br.ReadBytes(valueLength * 2);
+                        Byte[] value = br.ReadBytes(checked(valueLength * 2));
 
                         // If the byte array ends with (0x00, 0x00), delete the suffix
                         value = TruncateUtf16BytesAtDoubleZero(value);
