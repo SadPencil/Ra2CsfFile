@@ -26,7 +26,9 @@ namespace SadPencil.Ra2CsfFile
             {
                 return false;
             }
-            return this.Encoding1252ReadWorkaround == other.Encoding1252ReadWorkaround && this.Encoding1252WriteWorkaround == other.Encoding1252WriteWorkaround;
+            return this.Encoding1252ReadWorkaround == other.Encoding1252ReadWorkaround
+                && this.Encoding1252WriteWorkaround == other.Encoding1252WriteWorkaround
+                && this.OrderByKey == other.OrderByKey;
         }
 
         public override Int32 GetHashCode()
@@ -35,6 +37,7 @@ namespace SadPencil.Ra2CsfFile
             {
                 this.Encoding1252ReadWorkaround,
                 this.Encoding1252WriteWorkaround,
+                this.OrderByKey,
             }.GetHashCode();
         }
 

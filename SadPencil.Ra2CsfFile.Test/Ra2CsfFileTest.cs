@@ -98,5 +98,21 @@ namespace SadPencil.Ra2CsfFile.Test
             CsfFile clone = (CsfFile)csf.Clone();
             Assert.AreEqual("b,C,D", String.Join(",", clone.Labels.Keys));
         }
+
+        [TestMethod]
+        public void TestCsfFileOptionsEqualityIncludesOrderByKey()
+        {
+            CsfFileOptions first = new CsfFileOptions();
+            CsfFileOptions second = new CsfFileOptions();
+
+            Assert.AreEqual(first, second);
+            Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
+
+            second.OrderByKey = true;
+
+            Assert.AreNotEqual(first, second);
+            Assert.IsFalse(first == second);
+            Assert.IsTrue(first != second);
+        }
     }
 }
