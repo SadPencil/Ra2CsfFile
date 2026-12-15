@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 
 namespace SadPencil.Ra2CsfFile.Test
 {
@@ -113,6 +114,41 @@ namespace SadPencil.Ra2CsfFile.Test
             Assert.AreNotEqual(first, second);
             Assert.IsFalse(first == second);
             Assert.IsTrue(first != second);
+        }
+
+        [TestMethod]
+        public void TestInvalidLabelValueLengthIsRejected()
+        {
+            Int32[] invalidLengths = new Int32[] { -1, Int32.MaxValue / 2 + 1 };
+            foreach (Int32 valueLength in invalidLengths)
+            {
+                using (Stream stream = CreateCsfWithValueLength(valueLength))
+                {
+                    _ = Assert.ThrowsExactly<InvalidDataException>(() => CsfFile.LoadFromCsfFile(stream));
+                }
+            }
+        }
+
+        private static Stream CreateCsfWithValueLength(Int32 valueLength)
+        {
+            MemoryStream stream = new MemoryStream();
+            using (BinaryWriter writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: true))
+            {
+                writer.Write(Encoding.ASCII.GetBytes(" FSC"));
+                writer.Write(3); // version
+                writer.Write(1); // labels
+                writer.Write(1); // strings
+                writer.Write(0); // unused
+                writer.Write(0); // language
+                writer.Write(Encoding.ASCII.GetBytes(" LBL"));
+                writer.Write(1); // values
+                writer.Write(1); // label name length
+                writer.Write((Byte)'A');
+                writer.Write(Encoding.ASCII.GetBytes(" RTS"));
+                writer.Write(valueLength);
+            }
+            stream.Position = 0;
+            return stream;
         }
     }
 }
