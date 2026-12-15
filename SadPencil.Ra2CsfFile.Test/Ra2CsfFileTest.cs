@@ -75,5 +75,28 @@ namespace SadPencil.Ra2CsfFile.Test
             List<String> actual = new List<String>(ordered.Labels.Keys);
             CollectionAssert.AreEqual(new String[] { "A2", "A10", "A:2", "A_2" }, actual);
         }
+
+        [TestMethod]
+        public void TestLabelOrderIsDeterministic()
+        {
+            CsfFile csf = new CsfFile();
+            csf.AddLabel("A", "1");
+            csf.AddLabel("B", "2");
+            csf.AddLabel("C", "3");
+            Assert.AreEqual("A,B,C", String.Join(",", csf.Labels.Keys));
+
+            // Replacing a label keeps its position and updates the stored casing.
+            csf.AddLabel("b", "2b");
+            Assert.AreEqual("A,b,C", String.Join(",", csf.Labels.Keys));
+            Assert.AreEqual("2b", csf.Labels["B"]);
+
+            // Removing a label and adding another one puts the new label at the end.
+            csf.RemoveLabel("A");
+            csf.AddLabel("D", "4");
+            Assert.AreEqual("b,C,D", String.Join(",", csf.Labels.Keys));
+
+            CsfFile clone = (CsfFile)csf.Clone();
+            Assert.AreEqual("b,C,D", String.Join(",", clone.Labels.Keys));
+        }
     }
 }

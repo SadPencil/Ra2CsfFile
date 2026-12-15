@@ -227,5 +227,27 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
                     $"Unexpected section order in ini:{Environment.NewLine}{iniText}");
             }
         }
+
+        [TestMethod]
+        public void TestWriteIniFilePreservesLabelOrderWithoutOrderByKey()
+        {
+            CsfFile csf = new CsfFile();
+            csf.AddLabel("C", "3");
+            csf.AddLabel("A", "1");
+            csf.AddLabel("B", "2");
+
+            using (MemoryStream ms = new())
+            {
+                CsfFileIniHelper.WriteIniFile(csf, ms);
+                String iniText = Encoding.UTF8.GetString(ms.ToArray());
+
+                Int32 c = iniText.IndexOf("[C]", StringComparison.Ordinal);
+                Int32 a = iniText.IndexOf("[A]", StringComparison.Ordinal);
+                Int32 b = iniText.IndexOf("[B]", StringComparison.Ordinal);
+
+                Assert.IsTrue(c >= 0 && a >= 0 && b >= 0);
+                Assert.IsTrue(c < a && a < b, $"Unexpected section order in ini:{Environment.NewLine}{iniText}");
+            }
+        }
     }
 }

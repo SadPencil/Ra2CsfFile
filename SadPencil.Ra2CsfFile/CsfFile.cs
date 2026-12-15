@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -21,10 +22,23 @@ namespace SadPencil.Ra2CsfFile
         public CsfFileOptions Options { get; set; } = new CsfFileOptions();
 
         private readonly Dictionary<String, String> _labels = new Dictionary<String, String>(StringComparer.OrdinalIgnoreCase);
+        private readonly List<String> _labelOrder = new List<String>();
+        private OrderedLabelView _labelsView;
         /// <summary>
-        /// The labels of this file. Each label has a name, and a string, which are the dictionary keys and values.        
+        /// The labels of this file. Each label has a name, and a string, which are the dictionary keys and values. <br/>
+        /// Labels are enumerated in insertion order. Replacing a label keeps its position; removing and adding it again puts it at the end.
         /// </summary>
-        public IReadOnlyDictionary<String, String> Labels => this._labels;
+        public IReadOnlyDictionary<String, String> Labels
+        {
+            get
+            {
+                if (this._labelsView == null)
+                {
+                    this._labelsView = new OrderedLabelView(this._labels, this._labelOrder);
+                }
+                return this._labelsView;
+            }
+        }
 
         /// <summary>
         /// The line break characters between the multiple lines in the label value. <br/>
@@ -116,16 +130,19 @@ namespace SadPencil.Ra2CsfFile
                 throw new Exception("Invalid characters found in label name.");
             }
             labelValue = NormalizeLineBreaks(labelValue);
-            if (this.Labels.ContainsKey(labelName))
+            if (this._labels.ContainsKey(labelName))
             {
-                // because we have specified StringComparer.OrdinalIgnoreCase, we need to update the casing of the key.
+                // Keep the existing position while updating the stored casing of the label.
+                Int32 orderIndex = this._labelOrder.FindIndex(k => this._labels.Comparer.Equals(k, labelName));
                 _ = this._labels.Remove(labelName);
                 this._labels.Add(labelName, labelValue);
+                this._labelOrder[orderIndex] = labelName;
                 return true;
             }
             else
             {
                 this._labels.Add(labelName, labelValue);
+                this._labelOrder.Add(labelName);
                 return false;
             }
         }
@@ -135,7 +152,21 @@ namespace SadPencil.Ra2CsfFile
         /// </summary>
         /// <param name="labelName">The label name.</param>
         /// <returns>True if the element is found and removed.</returns>
-        public Boolean RemoveLabel(String labelName) => this._labels.Remove(labelName);
+        public Boolean RemoveLabel(String labelName)
+        {
+            if (!this._labels.Remove(labelName))
+            {
+                return false;
+            }
+
+            Int32 orderIndex = this._labelOrder.FindIndex(k => this._labels.Comparer.Equals(k, labelName));
+            if (orderIndex >= 0)
+            {
+                this._labelOrder.RemoveAt(orderIndex);
+            }
+
+            return true;
+        }
 
         /// <summary>
         /// Create an empty stringtable file with default options.
@@ -163,6 +194,7 @@ namespace SadPencil.Ra2CsfFile
             this.Language = csf.Language;
             this.Options = csf.Options;
             this._labels = new Dictionary<String, String>(csf._labels, StringComparer.OrdinalIgnoreCase);
+            this._labelOrder = new List<String>(csf._labelOrder);
         }
 
         /// <summary>
@@ -440,6 +472,58 @@ namespace SadPencil.Ra2CsfFile
         // do not contains tabs and line breaks
         // note: space are tolerated because in the original ra2.csf file there is a label named [GUI:Password entry box label]
             !string.IsNullOrEmpty(labelName) && !labelName.ToCharArray().Any(c => (c < 32 || c >= 127));
+
+        private sealed class OrderedLabelView : IReadOnlyDictionary<String, String>
+        {
+            private readonly Dictionary<String, String> _labels;
+            private readonly List<String> _labelOrder;
+
+            public OrderedLabelView(Dictionary<String, String> labels, List<String> labelOrder)
+            {
+                this._labels = labels;
+                this._labelOrder = labelOrder;
+            }
+
+            public String this[String key] => this._labels[key];
+
+            public IEnumerable<String> Keys
+            {
+                get
+                {
+                    foreach (String key in this._labelOrder)
+                    {
+                        yield return key;
+                    }
+                }
+            }
+
+            public IEnumerable<String> Values
+            {
+                get
+                {
+                    foreach (String key in this._labelOrder)
+                    {
+                        yield return this._labels[key];
+                    }
+                }
+            }
+
+            public Int32 Count => this._labels.Count;
+
+            public Boolean ContainsKey(String key) => this._labels.ContainsKey(key);
+
+            public Boolean TryGetValue(String key, out String value) => this._labels.TryGetValue(key, out value);
+
+            public IEnumerator<KeyValuePair<String, String>> GetEnumerator()
+            {
+                foreach (String key in this._labelOrder)
+                {
+                    yield return new KeyValuePair<String, String>(key, this._labels[key]);
+                }
+            }
+
+            IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+        }
 
     }
 }
