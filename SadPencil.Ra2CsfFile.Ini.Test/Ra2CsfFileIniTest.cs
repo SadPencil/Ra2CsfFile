@@ -249,5 +249,27 @@ namespace SadPencil.Ra2CsfFile.Ini.Test
                 Assert.IsTrue(c < a && a < b, $"Unexpected section order in ini:{Environment.NewLine}{iniText}");
             }
         }
+
+        [TestMethod]
+        public void TestReservedIniHeaderSectionNameIsRejected()
+        {
+            String[] reservedLabelNames = new String[]
+            {
+                "SadPencil.Ra2CsfFile.Ini",
+                "sadpencil.ra2csffile.ini",
+                " SadPencil.Ra2CsfFile.Ini ",
+            };
+
+            foreach (String labelName in reservedLabelNames)
+            {
+                CsfFile csfFile = new CsfFile();
+                csfFile.AddLabel(labelName, "value");
+
+                using (MemoryStream ms = new())
+                {
+                    _ = Assert.ThrowsExactly<InvalidOperationException>(() => CsfFileIniHelper.WriteIniFile(csfFile, ms));
+                }
+            }
+        }
     }
 }
