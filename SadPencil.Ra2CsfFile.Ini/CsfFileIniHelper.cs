@@ -114,7 +114,7 @@ namespace SadPencil.Ra2CsfFile
             csf.Language = CsfLangHelper.GetCsfLang(Convert.ToInt32(csfLang, CultureInfo.InvariantCulture));
 
             // load all labels
-            var labelSections = new Dictionary<String, KeyDataCollection>(StringComparer.InvariantCultureIgnoreCase);
+            var labelSections = new Dictionary<String, KeyDataCollection>(StringComparer.OrdinalIgnoreCase);
             foreach (var (k, v) in ini.Sections.Where(section => section.SectionName != INI_FILE_HEADER_SECTION_NAME)
                 .Select(section => (section.SectionName, ini.Sections[section.SectionName])))
             {
@@ -191,7 +191,7 @@ namespace SadPencil.Ra2CsfFile
             IEnumerable<KeyValuePair<String, String>> csfLabels = csf.Labels;
             if (csf.Options.OrderByKey)
             {
-                csfLabels = csfLabels.OrderBy(csfLabel => csfLabel.Key, NaturalStringComparer.InvariantCultureIgnoreCase);
+                csfLabels = csfLabels.OrderBy(csfLabel => csfLabel.Key, NaturalStringComparer.OrdinalIgnoreCase);
             }
 
             foreach (var labelNameValues in csfLabels)
